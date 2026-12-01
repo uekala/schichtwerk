@@ -344,9 +344,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun describe(e: Exception): String = when (e) {
-        is java.net.UnknownHostException -> "Adresse nicht erreichbar"
+        is java.net.UnknownHostException -> "Adresse nicht gefunden – Schreibweise prüfen"
+        // Rechner erreichbar, aber niemand hört auf dem Port – oder gar kein Weg dorthin (anderes Netz).
+        is java.net.ConnectException, is java.net.NoRouteToHostException ->
+            "Unter dieser Adresse antwortet niemand – Adresse und Port prüfen (meist :8123)"
         is java.net.SocketTimeoutException, is java.io.InterruptedIOException -> "Zeitüberschreitung – Home Assistant antwortet nicht"
-        is javax.net.ssl.SSLException -> "Sichere Verbindung fehlgeschlagen"
+        // Häufigster Fall: IP ohne „http://“ eingetragen – ergänzt wird dann https, das Home Assistant im Heimnetz nicht spricht.
+        is javax.net.ssl.SSLException -> "Sichere Verbindung fehlgeschlagen – im Heimnetz die Adresse mit http:// beginnen"
         is org.json.JSONException -> "Unerwartete Antwort von Home Assistant"
         else -> e.message ?: "Unbekannter Fehler"
     }
