@@ -2,6 +2,9 @@
 
 ## Unveröffentlicht
 
+- Verbindungsfehler in klaren Worten: Antwortet unter der Adresse niemand (falscher Port, Home Assistant aus, anderes Netz), stand bisher eine englische Systemmeldung da. Jetzt: „Unter dieser Adresse antwortet niemand – Adresse und Port prüfen (meist :8123)“
+- „Sichere Verbindung fehlgeschlagen“ nennt den häufigsten Grund: Eine Adresse ohne „http://“ wird als https versucht; im Heimnetz hilft „http://“ davor
+- „Adresse nicht erreichbar“ heißt jetzt „Adresse nicht gefunden – Schreibweise prüfen“ (der Name ließ sich nicht auflösen)
 - Token und Prüfcode werden bei der Eingabe verdeckt, mit „Zeigen“ zum Prüfen
 - „Verbinden“ erst aktiv, wenn Adresse und Token eingetragen sind; Leerzeichen am Rand werden entfernt
 - Jeder Reiter beginnt oben; die Zurück-Taste führt erst zum Druck-Reiter
