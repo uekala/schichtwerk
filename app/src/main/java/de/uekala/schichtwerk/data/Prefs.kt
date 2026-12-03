@@ -2,6 +2,8 @@ package de.uekala.schichtwerk.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -48,7 +50,23 @@ object Prefs {
     fun client(ctx: Context): HaClient? {
         val url = baseUrl(ctx) ?: return null
         val token = token(ctx) ?: return null
-        return HaClient(url, token, remoteUrl(ctx))
+        return HaClient(url, token, remoteUrl(ctx), onWifi(ctx))
+    }
+
+    /** Liefert, ob das Handy gerade im WLAN (true) oder über mobile Daten (false) ist, sonst null. */
+    fun onWifi(ctx: Context): () -> Boolean? {
+        val app = ctx.applicationContext
+        return {
+            val cm = app.getSystemService(ConnectivityManager::class.java)
+            val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
+            when {
+                caps == null -> null
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> false
+                else -> null
+            }
+        }
     }
 
     fun save(ctx: Context, url: String, token: String) {

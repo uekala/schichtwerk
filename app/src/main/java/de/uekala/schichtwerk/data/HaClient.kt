@@ -11,7 +11,13 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** Schlanker Zugriff auf die REST-API von Home Assistant. Alle Aufrufe blockieren – nur im IO-Dispatcher nutzen. */
-class HaClient(home: String, private val token: String, remote: String? = null) {
+class HaClient(
+    home: String,
+    private val token: String,
+    remote: String? = null,
+    /** true = WLAN/LAN, false = mobile Daten, null = unbekannt. */
+    private val onWifi: () -> Boolean? = { null },
+) {
 
     private val urls: List<String> = listOfNotNull(normalize(home), remote?.takeIf { it.isNotBlank() }?.let(::normalize)).distinct()
 
@@ -29,13 +35,30 @@ class HaClient(home: String, private val token: String, remote: String? = null) 
      * Mobilfunk), wird einmal mit der anderen Adresse wiederholt und diese gemerkt.
      */
     private fun exec(make: () -> Request): okhttp3.Response {
+        preferByNetwork()
         try {
             return http.newCall(make()).execute()
         } catch (e: IOException) {
             if (urls.size < 2 || !unreachable(e)) throw e
+            failedAt[baseUrl] = System.currentTimeMillis()
             working[urls.first()] = urls.first { it != baseUrl }
             return http.newCall(make()).execute()
         }
+    }
+
+    /**
+     * Erkennt, wo das Handy ist: im WLAN zuerst die interne Adresse, über mobile Daten die externe.
+     * Eine Adresse, die gerade erst nicht erreichbar war, wird zwei Minuten lang nicht vorgezogen –
+     * so bremst ein fremdes WLAN nicht jede Anfrage.
+     */
+    private fun preferByNetwork() {
+        if (urls.size < 2) return
+        val wifi = runCatching(onWifi).getOrNull() ?: return
+        val wanted = if (wifi) urls[0] else urls[1]
+        if (baseUrl == wanted) return
+        val failed = failedAt[wanted]
+        if (failed != null && System.currentTimeMillis() - failed < 120_000) return
+        working[urls.first()] = wanted
     }
 
     private fun unreachable(e: IOException): Boolean =
@@ -133,6 +156,7 @@ class HaClient(home: String, private val token: String, remote: String? = null) 
     companion object {
         private val JSON = "application/json; charset=utf-8".toMediaType()
         private val working = java.util.concurrent.ConcurrentHashMap<String, String>()
+        private val failedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
         private val http: OkHttpClient = OkHttpClient.Builder()
             .addInterceptor(Klartext.interceptor)

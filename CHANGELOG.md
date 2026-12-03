@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Interne und externe Adresse: Die App erkennt jetzt selbst, ob das Handy im WLAN oder über mobile Daten ist, und nimmt gleich die passende Adresse – bisher wechselte sie erst, nachdem eine Anfrage gescheitert war. War eine Adresse gerade nicht erreichbar (z. B. im fremden WLAN), wird sie zwei Minuten lang nicht vorgezogen. Die Felder heißen jetzt „Interne Adresse (Heimnetz)“ und „Externe Adresse (unterwegs)“.
 - Verbindungsfehler in klaren Worten: Antwortet unter der Adresse niemand (falscher Port, Home Assistant aus, anderes Netz), stand bisher eine englische Systemmeldung da. Jetzt: „Unter dieser Adresse antwortet niemand – Adresse und Port prüfen (meist :8123)“
 - „Sichere Verbindung fehlgeschlagen“ nennt den häufigsten Grund: Eine Adresse ohne „http://“ wird als https versucht; im Heimnetz hilft „http://“ davor
 - „Adresse nicht erreichbar“ heißt jetzt „Adresse nicht gefunden – Schreibweise prüfen“ (der Name ließ sich nicht auflösen)

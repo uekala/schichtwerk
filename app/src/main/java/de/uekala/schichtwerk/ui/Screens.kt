@@ -882,15 +882,15 @@ private fun SettingsTab(vm: MainViewModel) {
     var editRemote by remember { mutableStateOf(false) }
     Panel(title = "Verbindung") {
         fun short(u: String) = u.removePrefix("https://").removePrefix("http://")
-        KeyValue("Zuhause", short(vm.homeUrl))
-        KeyValue("Unterwegs", vm.remoteUrl?.let(::short) ?: "nicht eingetragen")
+        KeyValue("Intern", short(vm.homeUrl))
+        KeyValue("Extern", vm.remoteUrl?.let(::short) ?: "nicht eingetragen")
         KeyValue("Aktiv", if (vm.usingRemote) "Unterwegs" else "Zuhause")
         Text(
-            "Ist eine Adresse nicht erreichbar, wechselt die App automatisch zur anderen – z. B. wenn das Handy im Mobilfunk ist und die Heimnetz-IP nicht erreicht.",
+            "Die App erkennt selbst, wo du bist: im WLAN nimmt sie die interne Adresse, über mobile Daten die externe. Ist eine nicht erreichbar, wechselt sie zur anderen.",
             color = TextDim, fontSize = 12.sp,
         )
         TextButton(onClick = { editRemote = true }) {
-            Text(if (vm.remoteUrl == null) "Adresse für unterwegs eintragen" else "Adresse für unterwegs ändern")
+            Text(if (vm.remoteUrl == null) "Externe Adresse eintragen" else "Externe Adresse ändern")
         }
         KeyValue("App-Version", BuildConfig.VERSION_NAME)
         OutlinedButton(
@@ -903,7 +903,7 @@ private fun SettingsTab(vm: MainViewModel) {
         var url by remember { mutableStateOf(vm.remoteUrl.orEmpty()) }
         AlertDialog(
             onDismissRequest = { editRemote = false },
-            title = { Text("Adresse für unterwegs") },
+            title = { Text("Externe Adresse (unterwegs)") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -961,7 +961,7 @@ private fun SetupScreen(vm: MainViewModel) {
             )
             OutlinedTextField(
                 value = url, onValueChange = { url = it },
-                label = { Text("Adresse von Home Assistant") },
+                label = { Text("Interne Adresse (Heimnetz)") },
                 placeholder = { Text("https://… oder http://192.168.x.x:8123") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -969,7 +969,7 @@ private fun SetupScreen(vm: MainViewModel) {
             )
             OutlinedTextField(
                 value = remote, onValueChange = { remote = it },
-                label = { Text("Adresse für unterwegs (optional)") },
+                label = { Text("Externe Adresse (unterwegs, optional)") },
                 placeholder = { Text("z. B. Tailscale- oder Nabu-Casa-Adresse") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),

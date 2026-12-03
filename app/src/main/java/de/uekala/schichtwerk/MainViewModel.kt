@@ -192,7 +192,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         error = null
         viewModelScope.launch {
             try {
-                val c = HaClient(url, token.trim(), remote)
+                val c = HaClient(url, token.trim(), remote, Prefs.onWifi(ctx))
                 val s = withContext(Dispatchers.IO) { c.snapshot() }
                 Prefs.save(ctx, url, token)
                 Prefs.setRemoteUrl(ctx, remote)
