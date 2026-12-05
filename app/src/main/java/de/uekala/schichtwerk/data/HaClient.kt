@@ -33,8 +33,12 @@ class HaClient(
     /**
      * Führt eine Anfrage aus; ist die aktuelle Adresse nicht erreichbar (z. B. Heimnetz-IP im
      * Mobilfunk), wird einmal mit der anderen Adresse wiederholt und diese gemerkt.
+     *
+     * Befehle ([wiederholbar] = false, z. B. Pause oder Abbrechen) werden nur wiederholt, wenn sie
+     * sicher nicht angekommen sind – bei einer Zeitüberschreitung nach dem Senden könnte Home
+     * Assistant den ersten Versuch schon ausgeführt haben.
      */
-    private fun exec(make: () -> Request): okhttp3.Response {
+    private fun exec(wiederholbar: Boolean = true, make: () -> Request): okhttp3.Response {
         preferByNetwork()
         try {
             return http.newCall(make()).execute()
@@ -42,6 +46,7 @@ class HaClient(
             if (urls.size < 2 || !unreachable(e)) throw e
             failedAt[baseUrl] = System.currentTimeMillis()
             working[urls.first()] = urls.first { it != baseUrl }
+            if (!wiederholbar && !nichtGesendet(e)) throw e
             return http.newCall(make()).execute()
         }
     }
@@ -69,14 +74,7 @@ class HaClient(
             e is java.net.UnknownHostException || e is java.net.NoRouteToHostException ||
             e is javax.net.ssl.SSLException || e is java.io.InterruptedIOException
 
-    private fun fail(code: Int): Nothing = throw IOException(
-        when (code) {
-            401 -> "Token wurde abgelehnt (401)"
-            403 -> "Zugriff verweigert (403) – das Token braucht ein Admin-Konto"
-            404 -> "Adresse nicht gefunden (404)"
-            else -> "Home Assistant antwortet mit Fehler $code"
-        }
-    )
+    private fun fail(code: Int): Nothing = throw HaFehler(code)
 
     /** Liest alle Drucker-Entitäten mit einer einzigen Anfrage. */
     fun snapshot(): Snapshot {
@@ -90,7 +88,7 @@ class HaClient(
     fun callService(domain: String, service: String, entityId: String, extra: JSONObject? = null) {
         val data = (extra ?: JSONObject()).put("entity_id", entityId)
         val body = data.toString().toRequestBody(JSON)
-        exec { request("/api/services/$domain/$service").post(body).build() }.use { r ->
+        exec(wiederholbar = false) { request("/api/services/$domain/$service").post(body).build() }.use { r ->
             if (!r.isSuccessful) fail(r.code)
         }
     }
@@ -98,7 +96,7 @@ class HaClient(
     /** Dienst ohne Ziel-Entität, z. B. ein rest_command mit Variablen. */
     fun callPlainService(domain: String, service: String, data: JSONObject) {
         val body = data.toString().toRequestBody(JSON)
-        exec { request("/api/services/$domain/$service").post(body).build() }.use { r ->
+        exec(wiederholbar = false) { request("/api/services/$domain/$service").post(body).build() }.use { r ->
             if (r.code == 400 || r.code == 404) {
                 throw IOException("Dienst $domain.$service fehlt in Home Assistant")
             }
@@ -175,6 +173,27 @@ class HaClient(
         }
     }
 }
+
+/** Home Assistant hat mit einem Fehlercode geantwortet; 401/403 heißt: Token ungültig. */
+class HaFehler(val code: Int) : IOException(
+    when (code) {
+        401 -> "Token wurde abgelehnt (401)"
+        403 -> "Zugriff verweigert (403) – das Token braucht ein Admin-Konto"
+        404 -> "Adresse nicht gefunden (404)"
+        else -> "Home Assistant antwortet mit Fehler $code"
+    }
+) {
+    val tokenAbgelehnt: Boolean get() = code == 401 || code == 403
+}
+
+/**
+ * True, wenn die Anfrage den Server sicher nicht erreicht hat: Name unbekannt, Verbindung
+ * abgelehnt, kein Weg, Heimnetz-Sperre, TLS-Handshake oder Zeitüberschreitung beim Verbinden.
+ */
+fun nichtGesendet(e: IOException): Boolean =
+    e is NichtImHeimnetz || e is java.net.UnknownHostException || e is java.net.ConnectException ||
+        e is java.net.NoRouteToHostException || e is javax.net.ssl.SSLHandshakeException ||
+        (e is java.net.SocketTimeoutException && e.message?.contains("connect", ignoreCase = true) == true)
 
 data class PrinterAccess(val ip: String, val serial: String, val checkCode: String)
 

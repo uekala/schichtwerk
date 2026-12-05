@@ -2,6 +2,9 @@
 
 ## Unveröffentlicht
 
+- Befehle wie Pause, Fortsetzen oder Abbrechen werden nicht mehr doppelt geschickt: Bei einer Zeitüberschreitung nach dem Senden wiederholt die App sie nicht über die zweite Adresse, weil Home Assistant den ersten Versuch schon ausgeführt haben kann
+- Live-Anzeige bei Verbindungsproblemen: Nach etwa einer Minute ohne Daten steht „Keine Verbindung seit HH:mm“ in der Anzeige; nach rund 10 Minuten beendet sie sich und meldet das einmal, statt endlos alle 15 Sekunden anzufragen. Wird das Token abgelehnt, hört sie sofort auf
+- Widget zeigt die Uhrzeit des Stands, damit ein alter Stand auffällt
 - Heim-WLAN: Unter *Optionen → Heim-WLAN* merkt sich die App dein WLAN. Danach geht das Token nur dort unverschlüsselt (http://) an die interne Adresse – in fremden WLANs mit gleichem Adressbereich (Hotel, Freunde) nimmt sie die externe Adresse oder bricht ab, statt das Token einem fremden Gerät zu schicken. Gilt genauso für den Prüfcode des Druckers. Tailscale-Adressen sind ausgenommen. Den WLAN-Namen gibt Android nur mit Standortrecht heraus; solange kein Heim-WLAN festgelegt ist, weist ein Hinweis darauf hin.
 - Interne und externe Adresse: Die App erkennt jetzt selbst, ob das Handy im WLAN oder über mobile Daten ist, und nimmt gleich die passende Adresse – bisher wechselte sie erst, nachdem eine Anfrage gescheitert war. War eine Adresse gerade nicht erreichbar (z. B. im fremden WLAN), wird sie zwei Minuten lang nicht vorgezogen. Die Felder heißen jetzt „Interne Adresse (Heimnetz)“ und „Externe Adresse (unterwegs)“.
 - Verbindungsfehler in klaren Worten: Antwortet unter der Adresse niemand (falscher Port, Home Assistant aus, anderes Netz), stand bisher eine englische Systemmeldung da. Jetzt: „Unter dieser Adresse antwortet niemand – Adresse und Port prüfen (meist :8123)“
