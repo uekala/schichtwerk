@@ -9,6 +9,8 @@ import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import de.uekala.schichtwerk.data.HaFehler
+import de.uekala.schichtwerk.data.Ids
+import de.uekala.schichtwerk.data.NichtImHeimnetz
 import de.uekala.schichtwerk.data.Prefs
 import de.uekala.schichtwerk.data.Snapshot
 import kotlinx.coroutines.CoroutineScope
@@ -36,14 +38,70 @@ class PrintMonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         try {
-            ServiceCompat.startForeground(this, Notifier.ID_LIVE, Notifier.live(this, last), type)
+            ServiceCompat.startForeground(this, Notifier.ID_LIVE, Notifier.live(this, last ?: Notifier.zuletzt), type)
         } catch (e: Exception) {
             stopSelf()
             return START_NOT_STICKY
         }
         running = true
         if (job == null) job = scope.launch { loop() }
+        when (intent?.action) {
+            LiveAktion.PAUSE -> befehl(LiveAktion.PAUSE, Ids.BTN_PAUSE, "Pause")
+            LiveAktion.FORTSETZEN -> befehl(LiveAktion.FORTSETZEN, Ids.BTN_RESUME, "Fortsetzen")
+            LiveAktion.KAMERA -> scope.launch { kamera() }
+        }
         return START_STICKY
+    }
+
+    /**
+     * Schickt einen Knopfdruck aus der Live-Anzeige genau einmal an Home Assistant. Kein erneuter
+     * Versuch – auch nicht bei Zeitüberschreitung, weil der erste schon angekommen sein kann.
+     * Doppeltippen wird verworfen, solange der Befehl unterwegs ist.
+     */
+    private fun befehl(aktion: String, button: String, name: String) {
+        if (!LiveAktion.starte(aktion)) return
+        val vorher = last ?: Notifier.zuletzt
+        Notifier.showLive(this, vorher)
+        scope.launch {
+            val client = Prefs.client(this@PrintMonitorService)
+            if (client == null) {
+                LiveAktion.fehlgeschlagen()
+                Notifier.showLive(this@PrintMonitorService, vorher)
+                return@launch
+            }
+            try {
+                client.press(button)
+                // Kurz warten und den neuen Stand holen, statt bis zur nächsten Runde zu warten.
+                delay(3_000)
+                runCatching { client.snapshot() }.getOrNull()?.takeIf { it.active }?.let { s ->
+                    last = s
+                    Notifier.showLive(this@PrintMonitorService, s)
+                }
+            } catch (e: Exception) {
+                LiveAktion.fehlgeschlagen()
+                Notifier.showLive(this@PrintMonitorService, last ?: vorher)
+                Notifier.befehlFehlgeschlagen(
+                    this@PrintMonitorService,
+                    "$name hat nicht geklappt",
+                    "${grund(e)}. Nichts wird automatisch wiederholt – bitte selbst nachsehen und ggf. erneut tippen.",
+                )
+            }
+        }
+    }
+
+    /** Holt ein Kamerabild und zeigt es als eigene Benachrichtigung. */
+    private suspend fun kamera() {
+        val client = Prefs.client(this) ?: return
+        val bild = runCatching { client.cameraImage(Ids.CAMERA) }.getOrNull()
+        Notifier.kamera(this, bild, (last ?: Notifier.zuletzt)?.title ?: "Kamera")
+    }
+
+    private fun grund(e: Exception): String = when (e) {
+        is NichtImHeimnetz -> "Nicht im eigenen WLAN und keine externe Adresse"
+        is HaFehler -> e.message ?: "Home Assistant meldet einen Fehler"
+        is java.net.SocketTimeoutException, is java.io.InterruptedIOException ->
+            "Zeitüberschreitung – ob der Befehl ankam, ist unklar"
+        else -> "Home Assistant nicht erreichbar"
     }
 
     private suspend fun loop() {
@@ -87,6 +145,7 @@ class PrintMonitorService : Service() {
         running = false
         job = null
         last = null
+        LiveAktion.zuruecksetzen(this)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
