@@ -11,7 +11,10 @@ import de.uekala.schichtwerk.bg.Notifier
 import de.uekala.schichtwerk.bg.PrintMonitorService
 import de.uekala.schichtwerk.bg.PrinterWidget
 import de.uekala.schichtwerk.data.HaClient
+import de.uekala.schichtwerk.data.Heimnetz
 import de.uekala.schichtwerk.data.Ids
+import de.uekala.schichtwerk.data.Klartext
+import de.uekala.schichtwerk.data.NichtImHeimnetz
 import de.uekala.schichtwerk.data.Prefs
 import de.uekala.schichtwerk.data.PrinterAccess
 import de.uekala.schichtwerk.data.PrintHistory
@@ -84,6 +87,46 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         client = Prefs.client(ctx)
         message = if (url.isBlank()) "Adresse für unterwegs entfernt" else "Adresse für unterwegs gespeichert"
         pullRefresh()
+    }
+
+    // ---------------------------------------------------------- Heim-WLAN
+
+    var heimWlan by mutableStateOf(Heimnetz.ssids(app))
+        private set
+
+    /**
+     * True, solange die interne Adresse unverschlüsselt (http://) ist, aber noch kein Heim-WLAN
+     * festgelegt wurde – dann ginge das Token in jedem WLAN an diese Adresse.
+     */
+    val heimWlanFehlt: Boolean
+        get() {
+            if (heimWlan.isNotEmpty()) return false
+            val u = homeUrl
+            if (!u.startsWith("http://")) return false
+            val host = runCatching { java.net.URI(u).host }.getOrNull() ?: return false
+            return !Klartext.getunnelt(host)
+        }
+
+    /** Merkt sich das verbundene WLAN als Heim-WLAN (Standortrecht muss schon erteilt sein). */
+    fun heimWlanMerken() {
+        if (!Heimnetz.standortErlaubt(ctx)) {
+            message = "Ohne Standortrecht verrät Android den WLAN-Namen nicht"
+            return
+        }
+        val ssid = Heimnetz.aktuelleSsid(ctx)
+        if (ssid == null) {
+            message = "WLAN-Name nicht lesbar – mit dem WLAN verbinden und Standort einschalten"
+            return
+        }
+        Heimnetz.merken(ctx, ssid)
+        heimWlan = Heimnetz.ssids(ctx)
+        message = "„$ssid“ als Heim-WLAN gemerkt"
+    }
+
+    fun heimWlanVergessen(ssid: String) {
+        Heimnetz.vergessen(ctx, ssid)
+        heimWlan = Heimnetz.ssids(ctx)
+        message = "„$ssid“ entfernt"
     }
 
     init {
@@ -192,7 +235,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         error = null
         viewModelScope.launch {
             try {
-                val c = HaClient(url, token.trim(), remote, Prefs.onWifi(ctx))
+                val c = HaClient(url, token.trim(), remote, Prefs.lage(ctx))
                 val s = withContext(Dispatchers.IO) { c.snapshot() }
                 Prefs.save(ctx, url, token)
                 Prefs.setRemoteUrl(ctx, remote)
@@ -220,6 +263,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         live = true
         alerts = true
         directConfigured = false
+        heimWlan = emptySet()
         lastUpdate = null
         configured = false
     }
@@ -344,6 +388,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun describe(e: Exception): String = when (e) {
+        is NichtImHeimnetz ->
+            "Nicht im eigenen WLAN – die interne Adresse ist hier gesperrt, damit das Token nicht in fremde Netze geht. Für unterwegs unter Optionen eine externe Adresse eintragen."
         is java.net.UnknownHostException -> "Adresse nicht gefunden – Schreibweise prüfen"
         // Rechner erreichbar, aber niemand hört auf dem Port – oder gar kein Weg dorthin (anderes Netz).
         is java.net.ConnectException, is java.net.NoRouteToHostException ->

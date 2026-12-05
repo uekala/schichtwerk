@@ -28,9 +28,12 @@ Android-App für den FlashForge Creator 5 Pro. Sie spricht ausschließlich mit H
 2. In Home Assistant ein langlebiges Zugriffstoken anlegen (Profil → Sicherheit).
 3. In der App Adresse und Token eintragen, optional eine zweite Adresse für unterwegs. Ist eine
    der beiden nicht erreichbar, wechselt die App automatisch zur anderen.
-4. Unter *Optionen → Hintergrund* die Akku-Optimierung ausschalten, damit die Live-Anzeige
+4. Im WLAN zu Hause unter *Optionen → Heim-WLAN* „Dieses WLAN merken“ tippen (braucht einmal das
+   Standortrecht, weil Android den WLAN-Namen sonst nicht verrät). Nur dort geht das Token dann
+   unverschlüsselt an die interne Adresse; in fremden WLANs nimmt die App die externe.
+5. Unter *Optionen → Hintergrund* die Akku-Optimierung ausschalten, damit die Live-Anzeige
    auch bei geschlossener App startet.
-5. Für die Geschwindigkeit unter *Optionen → Drucker direkt* IP-Adresse, Seriennummer und
+6. Für die Geschwindigkeit unter *Optionen → Drucker direkt* IP-Adresse, Seriennummer und
    Prüfcode eintragen. Der Befehl geht direkt an den Drucker und klappt nur im Heimnetz.
 
 Das Token wird mit dem Android Keystore verschlüsselt und nur auf dem Gerät gespeichert.

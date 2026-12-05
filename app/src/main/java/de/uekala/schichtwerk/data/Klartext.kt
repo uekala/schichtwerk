@@ -15,6 +15,10 @@ object Klartext {
         if (!url.isHttps && !erlaubt(url.host)) {
             throw IOException("Unverschlüsselte Verbindung zu ${url.host} blockiert – außerhalb des Heimnetzes nur HTTPS")
         }
+        // Heimnetz-Adressen gibt es in jedem WLAN – unverschlüsselt nur im eigenen.
+        if (!url.isHttps && !getunnelt(url.host) && !Heimnetz.klartextErlaubt()) {
+            throw NichtImHeimnetz(url.host)
+        }
         chain.proceed(chain.request())
     }
 
@@ -37,6 +41,17 @@ object Klartext {
         // Name ohne Punkt (z. B. "homeassistant") oder mit Heimnetz-Endung.
         return '.' !in h || h.endsWith(".local") || h.endsWith(".lan") || h.endsWith(".home.arpa") ||
             h.endsWith(".fritz.box") || h.endsWith(".internal")
+    }
+
+    /**
+     * Adressen, die nicht vom WLAN abhängen: localhost und Tailscale (100.64.0.0/10, verschlüsselt
+     * über WireGuard). Für sie gilt die Heimnetz-Sperre nicht.
+     */
+    fun getunnelt(host: String): Boolean {
+        val h = host.trim().trimStart('[').trimEnd(']').lowercase()
+        if (h == "localhost" || h == "::1") return true
+        val (a, b) = ipv4(h) ?: return false
+        return a == 127 || (a == 100 && b in 64..127)
     }
 
     /** Die ersten beiden Oktette einer IPv4-Adresse, sonst null. Kein DNS. */

@@ -15,8 +15,8 @@ class HaClient(
     home: String,
     private val token: String,
     remote: String? = null,
-    /** true = WLAN/LAN, false = mobile Daten, null = unbekannt. */
-    private val onWifi: () -> Boolean? = { null },
+    /** Wo das Handy gerade ist (eigenes WLAN, fremdes WLAN, mobile Daten). */
+    private val lage: () -> Heimnetz.Lage = { Heimnetz.Lage.UNBEKANNT },
 ) {
 
     private val urls: List<String> = listOfNotNull(normalize(home), remote?.takeIf { it.isNotBlank() }?.let(::normalize)).distinct()
@@ -47,14 +47,17 @@ class HaClient(
     }
 
     /**
-     * Erkennt, wo das Handy ist: im WLAN zuerst die interne Adresse, über mobile Daten die externe.
-     * Eine Adresse, die gerade erst nicht erreichbar war, wird zwei Minuten lang nicht vorgezogen –
+     * Erkennt, wo das Handy ist: im eigenen WLAN zuerst die interne Adresse, über mobile Daten und in
+     * fremden WLANs die externe (dort sperrt [Klartext] die interne ohnehin, wenn sie http ist). Eine Adresse, die gerade erst nicht erreichbar war, wird zwei Minuten lang nicht vorgezogen –
      * so bremst ein fremdes WLAN nicht jede Anfrage.
      */
     private fun preferByNetwork() {
         if (urls.size < 2) return
-        val wifi = runCatching(onWifi).getOrNull() ?: return
-        val wanted = if (wifi) urls[0] else urls[1]
+        val wanted = when (runCatching(lage).getOrNull()) {
+            Heimnetz.Lage.HEIMNETZ -> urls[0]
+            Heimnetz.Lage.FREMDES_WLAN, Heimnetz.Lage.MOBIL -> urls[1]
+            else -> return
+        }
         if (baseUrl == wanted) return
         val failed = failedAt[wanted]
         if (failed != null && System.currentTimeMillis() - failed < 120_000) return
@@ -62,7 +65,7 @@ class HaClient(
     }
 
     private fun unreachable(e: IOException): Boolean =
-        e is java.net.ConnectException || e is java.net.SocketTimeoutException ||
+        e is NichtImHeimnetz || e is java.net.ConnectException || e is java.net.SocketTimeoutException ||
             e is java.net.UnknownHostException || e is java.net.NoRouteToHostException ||
             e is javax.net.ssl.SSLException || e is java.io.InterruptedIOException
 
