@@ -15,7 +15,7 @@ Android-App für den FlashForge Creator 5 Pro. Sie spricht ausschließlich mit H
 - **KI-Kontrolle:** Schalter und Schwelle der KI-Fehldruckerkennung des Drucker-Bots
 - **Material:** Spulenfarbe, Material und Restmenge je Slot, Preise je Slot, Wartung abhaken, Kosten und Verbrauch
 - **Verlauf:** alle beendeten Drucke aus dem Kalender „3D-Drucke“ mit Monatssummen
-- **Live-Anzeige:** Dauerbenachrichtigung mit Fortschritt, nur solange ein Druck läuft
+- **Live-Anzeige:** Dauerbenachrichtigung mit Fortschritt und Knöpfen für Pause, Fortsetzen und Kamera, nur solange ein Druck läuft; ab Android 16 als Live-Update in der Statusleiste und auf dem Sperrbildschirm
 - **Alarme:** Fehler, Pause, gestoppt, Druck fertig mit Kamerabild, Spule fast leer
 - **Widget:** Status, Fortschritt und Restzeit auf dem Homescreen
 - **Updates:** Hinweis auf neue Versionen mit Link zum Download; installieren am einfachsten mit Obtainium
@@ -26,8 +26,9 @@ Android-App für den FlashForge Creator 5 Pro. Sie spricht ausschließlich mit H
    `https://github.com/uekala/schichtwerk` hinzufügen (oder die APK aus dem neuesten
    [Release](../../releases) laden). Updates installiert Obtainium dann über die vorhandene App.
 2. In Home Assistant ein langlebiges Zugriffstoken anlegen (Profil → Sicherheit).
-3. In der App Adresse und Token eintragen, optional eine zweite Adresse für unterwegs. Ist eine
-   der beiden nicht erreichbar, wechselt die App automatisch zur anderen.
+3. In der App die interne Adresse (Heimnetz) und das Token eintragen, optional eine externe Adresse
+   für unterwegs. Im Heim-WLAN nimmt die App die interne Adresse, über mobile Daten und in fremden
+   WLANs die externe; ist eine nicht erreichbar, wechselt sie zur anderen.
 4. Im WLAN zu Hause unter *Optionen → Heim-WLAN* „Dieses WLAN merken“ tippen (braucht einmal das
    Standortrecht, weil Android den WLAN-Namen sonst nicht verrät). Nur dort geht das Token dann
    unverschlüsselt an die interne Adresse; in fremden WLANs nimmt die App die externe.
@@ -47,7 +48,9 @@ Das Token wird mit dem Android Keystore verschlüsselt und nur auf dem Gerät ge
   ergänzen und auf `main` bringen. Dann unter *Actions → APK bauen → Run workflow* (Branch `main`)
   den Haken „Release anlegen“ setzen – oder den Tag `mobile-vX.Y.Z` pushen. Die CI baut, signiert
   und prüft die APK, legt den Tag an und veröffentlicht das Release „Schichtwerk Mobile X.Y.Z“ mit
-  `schichtwerk-X.Y.Z.apk`. Ein von Hand angelegtes Release mit diesem Tag ergänzt sie um APK und Text.
+  `schichtwerk-X.Y.Z.apk`. Ein von Hand angelegtes Release mit diesem Tag ergänzt sie um APK und Text –
+  aber nur, wenn `appVersion` auf `main` schon X.Y.Z ist. Sonst bricht der Build bei „Version prüfen“
+  ab und das Release bleibt ohne APK; dann Release und Tag löschen, Version erhöhen und neu anlegen.
 - `versionCode` ist die Laufnummer des Workflows und steigt deshalb mit jedem Build.
 - Lokal: `./gradlew testDebugUnitTest assembleDebug` (JDK 17, Android SDK 37). Lokal gebaute
   Release-APKs sind unsigniert.
