@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.4.0
 
 - Live-Update für Android 16: Die Live-Anzeige erscheint als hervorgehobenes Live-Update – Fortschritt als Chip in der Statusleiste („42 %“ bzw. „Pause“), oben im Sperrbildschirm und mit dem neuen Fortschrittsbalken in Akzentfarbe. Hat man Live-Updates für Schichtwerk abgeschaltet, zeigt *Optionen → Benachrichtigungen* einen Knopf zur Einstellung. Auf älteren Android-Versionen bleibt es die gewohnte Benachrichtigung mit Fortschrittsbalken.
 - Knöpfe direkt in der Live-Anzeige (alle Android-Versionen): **Pause** (auch am Sperrbildschirm, ohne Entsperren), **Fortsetzen** (nur entsperrt) und **Kamera**. Pause und Fortsetzen gehen genau einmal an Home Assistant – kein automatischer Wiederholversuch, Doppeltippen wird verworfen, bis der Drucker den neuen Zustand meldet steht „Pause angefordert …“ da. Klappt es nicht, kommt eine Meldung mit Grund.
