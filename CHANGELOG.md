@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Heim-WLAN: Unter *Optionen → Heim-WLAN* merkt sich die App dein WLAN. Danach geht das Token nur dort unverschlüsselt (http://) an die interne Adresse – in fremden WLANs mit gleichem Adressbereich (Hotel, Freunde) nimmt sie die externe Adresse oder bricht ab, statt das Token einem fremden Gerät zu schicken. Gilt genauso für den Prüfcode des Druckers. Tailscale-Adressen sind ausgenommen. Den WLAN-Namen gibt Android nur mit Standortrecht heraus; solange kein Heim-WLAN festgelegt ist, weist ein Hinweis darauf hin.
 - Interne und externe Adresse: Die App erkennt jetzt selbst, ob das Handy im WLAN oder über mobile Daten ist, und nimmt gleich die passende Adresse – bisher wechselte sie erst, nachdem eine Anfrage gescheitert war. War eine Adresse gerade nicht erreichbar (z. B. im fremden WLAN), wird sie zwei Minuten lang nicht vorgezogen. Die Felder heißen jetzt „Interne Adresse (Heimnetz)“ und „Externe Adresse (unterwegs)“.
 - Verbindungsfehler in klaren Worten: Antwortet unter der Adresse niemand (falscher Port, Home Assistant aus, anderes Netz), stand bisher eine englische Systemmeldung da. Jetzt: „Unter dieser Adresse antwortet niemand – Adresse und Port prüfen (meist :8123)“
 - „Sichere Verbindung fehlgeschlagen“ nennt den häufigsten Grund: Eine Adresse ohne „http://“ wird als https versucht; im Heimnetz hilft „http://“ davor

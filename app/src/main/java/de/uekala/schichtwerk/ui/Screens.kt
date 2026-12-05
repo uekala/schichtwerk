@@ -1,11 +1,14 @@
 package de.uekala.schichtwerk.ui
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -85,6 +88,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import de.uekala.schichtwerk.BuildConfig
 import de.uekala.schichtwerk.MainViewModel
+import de.uekala.schichtwerk.data.Heimnetz
 import de.uekala.schichtwerk.data.Ids
 import de.uekala.schichtwerk.data.Snapshot
 import de.uekala.schichtwerk.data.fmtDurationShort
@@ -180,6 +184,16 @@ fun App(vm: MainViewModel) {
                             }
                             Button(onClick = vm::installUpdate) { Text("Herunterladen") }
                         }
+                    }
+                }
+                if (vm.heimWlanFehlt && tab != 3) {
+                    Panel {
+                        Text("Heim-WLAN festlegen", color = Warn, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Die interne Adresse ist unverschlüsselt. Solange die App dein WLAN nicht kennt, schickt sie das Token in jedem WLAN dorthin – auch in fremden.",
+                            color = TextDim, fontSize = 13.sp,
+                        )
+                        TextButton(onClick = { tab = 3 }) { Text("Jetzt festlegen") }
                     }
                 }
                 val s = vm.snap
@@ -830,6 +844,7 @@ private fun SettingsTab(vm: MainViewModel) {
 
     var editDirect by remember { mutableStateOf(false) }
     SectionLabel("Einrichtung", "Einmal einstellen, danach selten nötig.")
+    HeimnetzPanel(vm)
     Panel(title = "Drucker direkt") {
         Text(
             if (vm.directConfigured) "Eingerichtet. Die Geschwindigkeit wird direkt am Drucker gesetzt – das geht nur im Heimnetz."
@@ -886,7 +901,7 @@ private fun SettingsTab(vm: MainViewModel) {
         KeyValue("Extern", vm.remoteUrl?.let(::short) ?: "nicht eingetragen")
         KeyValue("Aktiv", if (vm.usingRemote) "Unterwegs" else "Zuhause")
         Text(
-            "Die App erkennt selbst, wo du bist: im WLAN nimmt sie die interne Adresse, über mobile Daten die externe. Ist eine nicht erreichbar, wechselt sie zur anderen.",
+            "Die App erkennt selbst, wo du bist: im Heim-WLAN nimmt sie die interne Adresse, über mobile Daten und in fremden WLANs die externe. Ist eine nicht erreichbar, wechselt sie zur anderen.",
             color = TextDim, fontSize = 12.sp,
         )
         TextButton(onClick = { editRemote = true }) {
@@ -931,6 +946,41 @@ private fun SettingsTab(vm: MainViewModel) {
             dismissButton = {
                 TextButton(onClick = { confirmDisconnect = false }) { Text("Zurück") }
             },
+        )
+    }
+}
+
+/** Heim-WLAN: Nur dort gehen Token und Prüfcode unverschlüsselt an die interne Adresse. */
+@Composable
+private fun HeimnetzPanel(vm: MainViewModel) {
+    val standort = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { erteilt ->
+        if (erteilt[Manifest.permission.ACCESS_FINE_LOCATION] == true) vm.heimWlanMerken()
+        else vm.message = "Ohne genauen Standort verrät Android den WLAN-Namen nicht"
+    }
+    val ctx = LocalContext.current
+    Panel(title = "Heim-WLAN") {
+        Text(
+            if (vm.heimWlan.isEmpty())
+                "Noch nicht festgelegt. Verbinde dich mit deinem WLAN zu Hause und tippe auf „Dieses WLAN merken“. " +
+                    "Danach geht das Token nur dort unverschlüsselt an die interne Adresse; in fremden WLANs nimmt die App die externe."
+            else
+                "Nur in diesen WLANs geht das Token unverschlüsselt an die interne Adresse. In anderen WLANs nimmt die App die externe Adresse.",
+            color = TextDim, fontSize = 13.sp,
+        )
+        vm.heimWlan.sorted().forEach { ssid ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(ssid, color = TextMain, modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.heimWlanVergessen(ssid) }) { Text("Entfernen") }
+            }
+        }
+        Button(onClick = {
+            if (Heimnetz.standortErlaubt(ctx)) vm.heimWlanMerken()
+            else standort.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }) { Text("Dieses WLAN merken") }
+        Text(
+            "Android nennt den WLAN-Namen nur Apps mit Standortrecht. Schichtwerk nutzt den Standort sonst nicht und nur, solange die App offen ist. " +
+                "Im Hintergrund gilt das WLAN als zuhause, in dem die App zuletzt geöffnet war, bis die Verbindung neu aufgebaut wird.",
+            color = TextDim, fontSize = 12.sp,
         )
     }
 }
