@@ -179,7 +179,11 @@ class HaFehler(val code: Int) : IOException(
     when (code) {
         401 -> "Token wurde abgelehnt (401)"
         403 -> "Zugriff verweigert (403) – das Token braucht ein Admin-Konto"
-        404 -> "Adresse nicht gefunden (404)"
+        // Die Schnittstelle /api/… gibt es in jeder Installation. Fehlt sie, steht hinter dem Port meist
+        // noch ein Pfad (z. B. /lovelace aus der Adresszeile des Browsers) – dort antwortet HA mit 404 oder 405.
+        404, 405 -> "Schnittstelle nicht gefunden ($code) – Adresse nur bis zum Port eintragen, ohne Pfad wie /lovelace"
+        // Typisch für den Fernzugriff über einen Proxy, solange Home Assistant neu startet oder ein Update einspielt.
+        502, 503, 504 -> "Home Assistant gerade nicht erreichbar ($code) – startet vielleicht neu"
         else -> "Home Assistant antwortet mit Fehler $code"
     }
 ) {

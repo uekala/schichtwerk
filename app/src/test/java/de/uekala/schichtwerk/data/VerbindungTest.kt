@@ -1,5 +1,6 @@
 package de.uekala.schichtwerk.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,5 +35,21 @@ class VerbindungTest {
         assertTrue(HaFehler(403).tokenAbgelehnt)
         assertFalse(HaFehler(404).tokenAbgelehnt)
         assertFalse(HaFehler(500).tokenAbgelehnt)
+        assertFalse(HaFehler(503).tokenAbgelehnt)
+    }
+
+    @Test
+    fun fehlertexteNennenDenWahrscheinlichenGrund() {
+        // Pfad hinter dem Port, z. B. aus der Adresszeile des Browsers kopiert.
+        for (code in listOf(404, 405)) {
+            val text = HaFehler(code).message.orEmpty()
+            assertTrue(text, text.contains("ohne Pfad") && text.contains("($code)"))
+        }
+        // Proxy meldet sich, Home Assistant selbst (noch) nicht.
+        for (code in listOf(502, 503, 504)) {
+            val text = HaFehler(code).message.orEmpty()
+            assertTrue(text, text.contains("gerade nicht erreichbar") && text.contains("($code)"))
+        }
+        assertEquals("Home Assistant antwortet mit Fehler 500", HaFehler(500).message)
     }
 }

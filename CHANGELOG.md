@@ -6,6 +6,7 @@
 - Knöpfe direkt in der Live-Anzeige (alle Android-Versionen): **Pause** (auch am Sperrbildschirm, ohne Entsperren), **Fortsetzen** (nur entsperrt) und **Kamera**. Pause und Fortsetzen gehen genau einmal an Home Assistant – kein automatischer Wiederholversuch, Doppeltippen wird verworfen, bis der Drucker den neuen Zustand meldet steht „Pause angefordert …“ da. Klappt es nicht, kommt eine Meldung mit Grund.
 - „Kamera“ holt ein aktuelles Bild und zeigt es als eigene, lautlose Benachrichtigung (mit „Neu laden“, verschwindet nach fünf Minuten). Am gesperrten Handy steht nur ein Hinweis, das Bild erst nach dem Entsperren.
 - Wischt man die Live-Anzeige weg (ab Android 14 möglich), bleibt sie für diesen Druck weg, statt alle 15 Sekunden wiederzukommen. Beim nächsten Druck oder nach Aus- und Einschalten der Live-Anzeige ist sie wieder da.
+- Klarere Fehlermeldungen von Home Assistant: Bei 404/405 steht statt „Adresse nicht gefunden“ jetzt der Hinweis, die Adresse nur bis zum Port einzutragen (ohne Pfad wie /lovelace). Bei 502, 503 und 504 – typisch für den Fernzugriff, während Home Assistant neu startet – heißt es „Home Assistant gerade nicht erreichbar … startet vielleicht neu“ statt nur „Fehler 502“.
 
 ## 0.3.0
 
