@@ -27,6 +27,7 @@ class PrinterWidget : AppWidgetProvider() {
         private const val K_SUB = "w_sub"
         private const val K_PROGRESS = "w_progress"
         private const val K_ACTIVE = "w_active"
+        private const val K_TIME = "w_time"
 
         /** Speichert den Stand und zeichnet alle Widgets neu. */
         fun render(ctx: Context, s: Snapshot) {
@@ -36,6 +37,7 @@ class PrinterWidget : AppWidgetProvider() {
                 .putString(K_SUB, if (s.active) s.summary else "")
                 .putInt(K_PROGRESS, s.progress)
                 .putBoolean(K_ACTIVE, s.active)
+                .putLong(K_TIME, System.currentTimeMillis())
                 .apply()
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, PrinterWidget::class.java))
@@ -47,7 +49,11 @@ class PrinterWidget : AppWidgetProvider() {
             val active = sp.getBoolean(K_ACTIVE, false)
             val progress = sp.getInt(K_PROGRESS, 0)
             val views = RemoteViews(ctx.packageName, R.layout.printer_widget).apply {
-                setTextViewText(R.id.widget_status, sp.getString(K_STATUS, "Schichtwerk"))
+                // Uhrzeit des Stands: Kommen keine Daten, sieht man, wie alt die Anzeige ist.
+                val zeit = sp.getLong(K_TIME, 0L).takeIf { it > 0 }?.let {
+                    " · " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.GERMANY).format(java.util.Date(it))
+                }.orEmpty()
+                setTextViewText(R.id.widget_status, sp.getString(K_STATUS, "Schichtwerk") + zeit)
                 setTextViewText(
                     R.id.widget_title,
                     sp.getString(K_TITLE, if (Prefs.isConfigured(ctx)) "Noch keine Daten" else "App öffnen und verbinden"),

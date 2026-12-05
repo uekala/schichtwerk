@@ -61,7 +61,7 @@ object Notifier {
     }
 
     /** Dauerbenachrichtigung mit Fortschritt. [snap] = null zeigt nur "Verbinde …". */
-    fun live(ctx: Context, snap: Snapshot?): Notification {
+    fun live(ctx: Context, snap: Snapshot?, stoerung: String? = null): Notification {
         val b = NotificationCompat.Builder(ctx, CH_LIVE)
             .setSmallIcon(R.drawable.ic_layers)
             .setColor(ACCENT)
@@ -70,7 +70,12 @@ object Notifier {
             .setContentIntent(openApp(ctx))
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
         if (snap == null) {
-            b.setContentTitle("Schichtwerk").setContentText("Verbinde mit Home Assistant …")
+            b.setContentTitle("Schichtwerk").setContentText(stoerung ?: "Verbinde mit Home Assistant …")
+        } else if (stoerung != null) {
+            // Letzter bekannter Stand, aber klar als veraltet gekennzeichnet.
+            b.setContentTitle("${snap.title} · ${snap.progress} %")
+                .setContentText("$stoerung · Stand von vorher")
+                .setProgress(100, snap.progress, false)
         } else {
             b.setContentTitle("${snap.title} · ${snap.progress} %")
                 .setContentText(if (snap.paused) "Pausiert · ${snap.summary}" else snap.summary)
@@ -79,13 +84,30 @@ object Notifier {
         return b.build()
     }
 
-    fun showLive(ctx: Context, snap: Snapshot?) {
-        post(ctx, ID_LIVE, live(ctx, snap))
+    fun showLive(ctx: Context, snap: Snapshot?, stoerung: String? = null) {
+        post(ctx, ID_LIVE, live(ctx, snap, stoerung))
     }
 
     fun cancelLive(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_LIVE)
 
     const val ID_UPDATE = 20
+    const val ID_STOERUNG = 3
+    private const val K_STOERUNG = "n_stoerung_gemeldet"
+
+    /** Meldet eine Störung der Live-Anzeige einmal – erneut erst, nachdem wieder Daten kamen. */
+    fun stoerung(ctx: Context, title: String, text: String) {
+        val sp = Prefs.sp(ctx)
+        if (sp.getBoolean(K_STOERUNG, false)) return
+        sp.edit().putBoolean(K_STOERUNG, true).apply()
+        alert(ctx, title, text, id = ID_STOERUNG)
+    }
+
+    fun stoerungBehoben(ctx: Context) {
+        val sp = Prefs.sp(ctx)
+        if (!sp.getBoolean(K_STOERUNG, false)) return
+        sp.edit().remove(K_STOERUNG).apply()
+        NotificationManagerCompat.from(ctx).cancel(ID_STOERUNG)
+    }
     fun idSlot(i: Int) = 10 + i
 
     fun alert(
