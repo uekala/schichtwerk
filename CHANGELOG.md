@@ -1,5 +1,12 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Live-Update für Android 16: Die Live-Anzeige erscheint als hervorgehobenes Live-Update – Fortschritt als Chip in der Statusleiste („42 %“ bzw. „Pause“), oben im Sperrbildschirm und mit dem neuen Fortschrittsbalken in Akzentfarbe. Hat man Live-Updates für Schichtwerk abgeschaltet, zeigt *Optionen → Benachrichtigungen* einen Knopf zur Einstellung. Auf älteren Android-Versionen bleibt es die gewohnte Benachrichtigung mit Fortschrittsbalken.
+- Knöpfe direkt in der Live-Anzeige (alle Android-Versionen): **Pause** (auch am Sperrbildschirm, ohne Entsperren), **Fortsetzen** (nur entsperrt) und **Kamera**. Pause und Fortsetzen gehen genau einmal an Home Assistant – kein automatischer Wiederholversuch, Doppeltippen wird verworfen, bis der Drucker den neuen Zustand meldet steht „Pause angefordert …“ da. Klappt es nicht, kommt eine Meldung mit Grund.
+- „Kamera“ holt ein aktuelles Bild und zeigt es als eigene, lautlose Benachrichtigung (mit „Neu laden“, verschwindet nach fünf Minuten). Am gesperrten Handy steht nur ein Hinweis, das Bild erst nach dem Entsperren.
+- Wischt man die Live-Anzeige weg (ab Android 14 möglich), bleibt sie für diesen Druck weg, statt alle 15 Sekunden wiederzukommen. Beim nächsten Druck oder nach Aus- und Einschalten der Live-Anzeige ist sie wieder da.
+
 ## 0.3.0
 
 - Befehle wie Pause, Fortsetzen oder Abbrechen werden nicht mehr doppelt geschickt: Bei einer Zeitüberschreitung nach dem Senden wiederholt die App sie nicht über die zweite Adresse, weil Home Assistant den ersten Versuch schon ausgeführt haben kann

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import de.uekala.schichtwerk.bg.LiveAktion
 import de.uekala.schichtwerk.bg.Notifier
 import de.uekala.schichtwerk.bg.PrintMonitorService
 import de.uekala.schichtwerk.bg.PrinterWidget
@@ -374,6 +375,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun updateLive(v: Boolean) {
         live = v
         Prefs.setLive(ctx, v)
+        LiveAktion.zuruecksetzen(ctx)
         if (!v) {
             PrintMonitorService.stop(ctx)
             Notifier.cancelLive(ctx)

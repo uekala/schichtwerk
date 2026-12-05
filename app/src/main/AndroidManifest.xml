@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Android 16: Live-Anzeige als hervorgehobenes Live-Update (Statusleisten-Chip, Sperrbildschirm). Keine Laufzeitabfrage. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <application
         android:name=".SchichtwerkApp"
@@ -41,6 +43,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Live-Fortschritt eines laufenden 3D-Drucks aus dem eigenen Home Assistant" />
         </service>
+
+        <!-- Merkt sich, dass die Live-Anzeige weggewischt wurde. -->
+        <receiver
+            android:name=".bg.LiveAktion$Ausgeblendet"
+            android:exported="false" />
 
         <receiver
             android:name=".bg.PrinterWidget"

@@ -88,6 +88,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import de.uekala.schichtwerk.BuildConfig
 import de.uekala.schichtwerk.MainViewModel
+import de.uekala.schichtwerk.bg.Notifier
 import de.uekala.schichtwerk.data.Heimnetz
 import de.uekala.schichtwerk.data.Ids
 import de.uekala.schichtwerk.data.Snapshot
@@ -812,6 +813,36 @@ private fun euro(s: Snapshot, id: String): String =
 private fun ignoresBatteryOptimization(ctx: Context): Boolean =
     ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
 
+/**
+ * Android 16: Ist „Live-Updates“ für Schichtwerk abgeschaltet, steht die Anzeige nur als normale
+ * Benachrichtigung da. Dann ein Hinweis mit Knopf zur passenden Einstellung.
+ */
+@Composable
+private fun LiveUpdateHinweis(live: Boolean) {
+    if (android.os.Build.VERSION.SDK_INT < 36) return
+    if (!live) return
+    val ctx = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    var erlaubt by remember { mutableStateOf(Notifier.liveUpdatesErlaubt(ctx)) }
+    // Nach der Rückkehr aus den Einstellungen neu prüfen.
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) { erlaubt = Notifier.liveUpdatesErlaubt(ctx) }
+    }
+    if (erlaubt) return
+    Text(
+        "Live-Updates sind für Schichtwerk aus – der Fortschritt erscheint dann nicht als Chip in der Statusleiste und nicht oben im Sperrbildschirm.",
+        color = TextDim, fontSize = 13.sp,
+    )
+    Button(onClick = {
+        runCatching {
+            ctx.startActivity(
+                Intent(Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+            )
+        }
+    }) { Text("Live-Updates erlauben") }
+}
+
 @Composable
 private fun SettingsTab(vm: MainViewModel) {
     val ctx = LocalContext.current
@@ -819,7 +850,8 @@ private fun SettingsTab(vm: MainViewModel) {
 
     SectionLabel("Im Alltag")
     Panel(title = "Benachrichtigungen") {
-        SwitchRow("Live-Anzeige beim Druck", "Dauerbenachrichtigung mit Fortschritt, nur solange gedruckt wird", vm.live, vm::updateLive)
+        SwitchRow("Live-Anzeige beim Druck", "Dauerbenachrichtigung mit Fortschritt, Pause und Kamera, nur solange gedruckt wird", vm.live, vm::updateLive)
+        LiveUpdateHinweis(vm.live)
         SwitchRow("Alarme", "Fehler, Pause, Druck fertig oder gestoppt", vm.alerts, vm::updateAlerts)
     }
 
