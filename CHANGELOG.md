@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.3.0
 
 - Befehle wie Pause, Fortsetzen oder Abbrechen werden nicht mehr doppelt geschickt: Bei einer Zeitüberschreitung nach dem Senden wiederholt die App sie nicht über die zweite Adresse, weil Home Assistant den ersten Versuch schon ausgeführt haben kann
 - Live-Anzeige bei Verbindungsproblemen: Nach etwa einer Minute ohne Daten steht „Keine Verbindung seit HH:mm“ in der Anzeige; nach rund 10 Minuten beendet sie sich und meldet das einmal, statt endlos alle 15 Sekunden anzufragen. Wird das Token abgelehnt, hört sie sofort auf
