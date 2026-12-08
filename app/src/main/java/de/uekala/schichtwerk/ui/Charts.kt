@@ -31,7 +31,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.ceil
 
-private val SeriesColors = listOf(Accent, Color(0xFF5AA9FF), Color(0xFF3DDC97))
+private val SeriesColors: List<Color> get() = listOf(Accent, Info, Good)
 
 /**
  * Einfaches Liniendiagramm für Temperaturen. Werte sind Stufen (Zustand gilt bis zur nächsten
@@ -52,7 +52,7 @@ fun TempChart(series: Map<String, List<Pair<Long, Float>>>, from: Long) {
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth()) {
-            Text("${yMax.toInt()}°", color = TextDim, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            Text("${yMax.toInt()}°", color = TextDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
         }
         Canvas(Modifier.fillMaxWidth().height(160.dp)) {
             val w = size.width
@@ -86,8 +86,8 @@ fun TempChart(series: Map<String, List<Pair<Long, Float>>>, from: Long) {
             }
         }
         Row(Modifier.fillMaxWidth()) {
-            Text(fmt.format(Date(from)), color = TextDim, fontSize = 11.sp, modifier = Modifier.weight(1f))
-            Text("jetzt", color = TextDim, fontSize = 11.sp)
+            Text(fmt.format(Date(from)), color = TextDim, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            Text("jetzt", color = TextDim, fontSize = 12.sp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             series.entries.forEachIndexed { idx, (name, pts) ->

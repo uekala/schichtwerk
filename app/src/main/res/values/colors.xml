@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0E0F12</color>
+    <!-- Fensterhintergrund beim Start; die dunklen Werte stehen in values-night. -->
+    <color name="bg">#F4F4F2</color>
     <color name="surface">#17191E</color>
     <color name="accent">#FF7A1A</color>
     <color name="text">#F2F3F5</color>
