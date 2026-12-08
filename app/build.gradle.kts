@@ -5,7 +5,10 @@ plugins {
 
 android {
     namespace = "de.uekala.schichtwerk"
-    compileSdk = 37
+    // 37.1: Das verlangt Compose 1.13 (BOM 2026.12.00).
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "de.uekala.schichtwerk"
@@ -45,7 +48,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
