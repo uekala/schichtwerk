@@ -1024,6 +1024,8 @@ private fun SetupScreen(vm: MainViewModel) {
     var url by rememberSaveable { mutableStateOf("") }
     var token by rememberSaveable { mutableStateOf("") }
     var remote by rememberSaveable { mutableStateOf("") }
+    var pasteHint by rememberSaveable { mutableStateOf<String?>(null) }
+    val ctx = LocalContext.current
 
     Scaffold(containerColor = Bg) { pad ->
         Column(
@@ -1063,7 +1065,19 @@ private fun SetupScreen(vm: MainViewModel) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
             )
-            SecretField(token, { token = it }, "Langlebiges Zugriffstoken", Modifier.fillMaxWidth())
+            SecretField(token, { token = it; pasteHint = null }, "Langlebiges Zugriffstoken", Modifier.fillMaxWidth())
+            // Das Token ist lang: ein Tipp holt es aus der Zwischenablage, statt es im Feld einzufügen.
+            TextButton(onClick = {
+                val clip = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                val text = clip?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()
+                if (text.isNullOrEmpty()) {
+                    pasteHint = "Die Zwischenablage ist leer – erst das Token in Home Assistant kopieren."
+                } else {
+                    token = text
+                    pasteHint = "Token eingefügt."
+                }
+            }) { Text("Token aus Zwischenablage einfügen") }
+            pasteHint?.let { Text(it, color = TextDim, fontSize = 13.sp) }
             vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
                 onClick = { vm.connect(url.trim(), token.trim(), remote.trim()) },
