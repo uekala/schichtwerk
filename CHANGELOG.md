@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.5.0
+
+- Helles Farbschema: Die App folgt der Systemeinstellung (hell oder dunkel). Statusleiste und Startbildschirm passen sich an.
+- Dialog „Druck abbrechen?“: Der Knopf, der den Druck abbricht, heißt jetzt „Druck abbrechen“ statt „Abbrechen“ – so wird er nicht mit „Dialog schließen“ verwechselt. Der Knopf in der Steuerung heißt genauso.
+- Einrichtung: Die Hilfe zu Adresse und Token steht als zwei Schritte vor den Feldern. Neu: „Token aus Zwischenablage einfügen“.
+- Beschriftungen mit sehr kleiner Schrift sind etwas größer.
+
 ## 0.4.0
 
 - Live-Update für Android 16: Die Live-Anzeige erscheint als hervorgehobenes Live-Update – Fortschritt als Chip in der Statusleiste („42 %“ bzw. „Pause“), oben im Sperrbildschirm und mit dem neuen Fortschrittsbalken in Akzentfarbe. Hat man Live-Updates für Schichtwerk abgeschaltet, zeigt *Optionen → Benachrichtigungen* einen Knopf zur Einstellung. Auf älteren Android-Versionen bleibt es die gewohnte Benachrichtigung mit Fortschrittsbalken.
