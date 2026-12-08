@@ -52,7 +52,7 @@ Das Token wird mit dem Android Keystore verschlüsselt und nur auf dem Gerät ge
   aber nur, wenn `appVersion` auf `main` schon X.Y.Z ist. Sonst bricht der Build bei „Version prüfen“
   ab und das Release bleibt ohne APK; dann Release und Tag löschen, Version erhöhen und neu anlegen.
 - `versionCode` ist die Laufnummer des Workflows und steigt deshalb mit jedem Build.
-- Lokal: `./gradlew testDebugUnitTest assembleDebug` (JDK 17, Android SDK 37). Lokal gebaute
+- Lokal: `./gradlew testDebugUnitTest assembleDebug` (JDK 17, Android SDK 37.1). Lokal gebaute
   Release-APKs sind unsigniert.
 
 Die Entity-IDs stehen in `app/src/main/java/de/uekala/schichtwerk/data/Snapshot.kt` (`Ids`).
