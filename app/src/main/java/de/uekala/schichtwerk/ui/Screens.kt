@@ -240,7 +240,7 @@ internal fun Panel(
         if (title != null) {
             Text(
                 title.uppercase(Locale.GERMANY),
-                color = TextDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
+                color = TextDim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
             )
         }
         content()
@@ -267,14 +267,14 @@ internal fun Tile(
                 Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
                 Spacer(Modifier.width(5.dp))
             }
-            Text(label, color = TextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = TextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(
             value,
             color = if (hot) Accent else TextMain,
             fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        if (sub != null) Text(sub, color = TextDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (sub != null) Text(sub, color = TextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -431,7 +431,7 @@ private fun PrintTab(vm: MainViewModel, s: Snapshot) {
                     enabled = s.active,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Bad),
-                ) { Text("Abbrechen") }
+                ) { Text("Druck abbrechen", maxLines = 1) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Geschwindigkeit", color = TextMain)
@@ -454,7 +454,7 @@ private fun PrintTab(vm: MainViewModel, s: Snapshot) {
                             modifier = Modifier.weight(1f).semantics { this.selected = chosen },
                             contentPadding = PaddingValues(horizontal = 4.dp),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = if (selected) Color(0xFF3A2410) else Color.Transparent,
+                                containerColor = if (selected) AccentSoft else Color.Transparent,
                                 contentColor = if (selected) Accent else TextDim,
                             ),
                         ) { Text(label, maxLines = 1) }
@@ -482,7 +482,7 @@ private fun PrintTab(vm: MainViewModel, s: Snapshot) {
                             modifier = Modifier.weight(1f).semantics { this.selected = chosen },
                             contentPadding = PaddingValues(horizontal = 4.dp),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = if (selected) Color(0xFF3A2410) else Color.Transparent,
+                                containerColor = if (selected) AccentSoft else Color.Transparent,
                                 contentColor = if (selected) Accent else TextDim,
                             ),
                         ) { Text(label, maxLines = 1) }
@@ -615,7 +615,7 @@ private fun PrintTab(vm: MainViewModel, s: Snapshot) {
             title = { Text("Druck abbrechen?") },
             text = { Text("${s.title} wird bei ${s.progress} % abgebrochen. Das lässt sich nicht rückgängig machen.") },
             confirmButton = {
-                TextButton(onClick = { confirmCancel = false; vm.cancel() }) { Text("Abbrechen", color = Bad) }
+                TextButton(onClick = { confirmCancel = false; vm.cancel() }) { Text("Druck abbrechen", color = Bad) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmCancel = false }) { Text("Weiterdrucken") }
@@ -1041,6 +1041,12 @@ private fun SetupScreen(vm: MainViewModel) {
                 "Verbinde die App mit deinem Home Assistant. Sie liest und steuert den Creator 5 Pro darüber.",
                 color = TextDim,
             )
+            Text(
+                "1. Adresse: die IP im Heimnetz oder die externe https-Adresse – homeassistant.local funktioniert auf Android oft nicht.\n" +
+                    "2. Token: in Home Assistant auf dein Profil → Sicherheit → Langlebige Zugriffstoken erstellen, kopieren und unten einfügen. " +
+                    "Es wird verschlüsselt nur auf diesem Gerät gespeichert.",
+                color = TextDim, fontSize = 13.sp,
+            )
             OutlinedTextField(
                 value = url, onValueChange = { url = it },
                 label = { Text("Interne Adresse (Heimnetz)") },
@@ -1058,12 +1064,6 @@ private fun SetupScreen(vm: MainViewModel) {
                 modifier = Modifier.fillMaxWidth(),
             )
             SecretField(token, { token = it }, "Langlebiges Zugriffstoken", Modifier.fillMaxWidth())
-            Text(
-                "Adresse: die externe https-Adresse oder die IP im Heimnetz – homeassistant.local funktioniert auf Android oft nicht.\n\n" +
-                    "Token erstellen: in Home Assistant auf dein Profil → Sicherheit → Langlebige Zugriffstoken. " +
-                    "Es wird verschlüsselt nur auf diesem Gerät gespeichert.",
-                color = TextDim, fontSize = 12.sp,
-            )
             vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
                 onClick = { vm.connect(url.trim(), token.trim(), remote.trim()) },
