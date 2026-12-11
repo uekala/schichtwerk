@@ -1,5 +1,9 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- TalkBack: Die Schalter (LED, KI-Kontrolle, Live-Anzeige, Alarme) sagen jetzt „Ein“ oder „Aus“ an. Bisher las TalkBack nur den Namen und „Schalter“ vor.
+
 ## 0.5.0
 
 - Helles Farbschema: Die App folgt der Systemeinstellung (hell oder dunkel). Statusleiste und Startbildschirm passen sich an.

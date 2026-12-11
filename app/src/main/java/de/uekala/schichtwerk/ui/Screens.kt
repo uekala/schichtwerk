@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -280,9 +281,10 @@ internal fun Tile(
 
 @Composable
 private fun SwitchRow(title: String, sub: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    // Die ganze Zeile schaltet, nicht nur der kleine Schalter.
+    // Die ganze Zeile schaltet, nicht nur der kleine Schalter. toggleable statt clickable, damit
+    // TalkBack „Ein“ oder „Aus“ ansagt: der Schalter selbst hat ohne eigenen Handler keinen Zustand.
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Switch) { onChange(!checked) },
+        Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
