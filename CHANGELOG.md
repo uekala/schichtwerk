@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.5.1
 
 - TalkBack: Die Schalter (LED, KI-Kontrolle, Live-Anzeige, Alarme) sagen jetzt „Ein“ oder „Aus“ an. Bisher las TalkBack nur den Namen und „Schalter“ vor.
 
